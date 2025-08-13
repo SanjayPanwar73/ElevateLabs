@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Form - Client Side Validation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .contact-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .form-header h1 {
+            color: #333;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .form-header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background-color: #f8f9fa;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            background-color: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .success-message {
+            background: #2ecc71;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 20px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .submit-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .input-error {
+            border-color: #e74c3c !important;
+            background-color: #fdf2f2 !important;
+        }
+
+        .input-success {
+            border-color: #2ecc71 !important;
+            background-color: #f2fdf2 !important;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .required-star {
+            color: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <div class="contact-container">
+        <div class="form-header">
+            <h1>Contact Us</h1>
+            <p>Get in touch with us - we'd love to hear from you!</p>
+        </div>
+
+        <form id="contactForm" novalidate>
+            <div class="form-group">
+                <label for="name">Full Name <span class="required-star">*</span></label>
+                <input type="text" id="name" name="name" placeholder="Enter your full name" required>
+                <div class="error-message" id="nameError">Please enter your full name</div>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address <span class="required-star">*</span></label>
+                <input type="email" id="email" name="email" placeholder="Enter your email address" required>
+                <div class="error-message" id="emailError">Please enter a valid email address</div>
+            </div>
+
+            <div class="form-group">
+                <label for="message">Message <span class="required-star">*</span></label>
+                <textarea id="message" name="message" placeholder="Enter your message here..." required></textarea>
+                <div class="error-message" id="messageError">Please enter your message</div>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">Send Message</button>
+        </form>
+
+        <div class="success-message" id="successMessage">
+            ✅ Thank you! Your message has been sent successfully.
+        </div>
+    </div>
+
+    <script>
+        // Form validation script
+        const form = document.getElementById('contactForm');
+        const nameInput = document.getElementById('name');
+        const emailInput = document.getElementById('email');
+        const messageInput = document.getElementById('message');
+        const submitBtn = document.getElementById('submitBtn');
+        const successMessage = document.getElementById('successMessage');
+
+        // Email validation regex
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        // Validation functions
+        function validateName(name) {
+            return name.trim().length >= 2;
+        }
+
+        function validateEmail(email) {
+            return emailRegex.test(email.trim());
+        }
+
+        function validateMessage(message) {
+            return message.trim().length >= 10;
+        }
+
+        // Show error message
+        function showError(input, errorMessage) {
+            const errorDiv = input.parentElement.querySelector('.error-message');
+            errorDiv.textContent = errorMessage;
+            errorDiv.style.display = 'block';
+            input.classList.add('input-error');
+            input.classList.remove('input-success');
+        }
+
+        // Hide error message
+        function hideError(input) {
+            const errorDiv = input.parentElement.querySelector('.error-message');
+            errorDiv.style.display = 'none';
+            input.classList.remove('input-error');
+            input.classList.add('input-success');
+        }
+
+        // Validate individual fields
+        function validateField(input, validator, errorMessage) {
+            const isValid = validator(input.value);
+            if (!isValid) {
+                showError(input, errorMessage);
+                return false;
+            } else {
+                hideError(input);
+                return true;
+            }
+        }
+
+        // Real-time validation
+        nameInput.addEventListener('blur', () => {
+            validateField(nameInput, validateName, 'Please enter your full name (at least 2 characters)');
+        });
+
+        emailInput.addEventListener('blur', () => {
+            validateField(emailInput, validateEmail, 'Please enter a valid email address');
+        });
+
+        messageInput.addEventListener('blur', () => {
+            validateField(messageInput, validateMessage, 'Please enter your message (at least 10 characters)');
+        });
+
+        // Remove error styling on input
+        [nameInput, emailInput, messageInput].forEach(input => {
+            input.addEventListener('input', () => {
+                if (input.classList.contains('input-error')) {
+                    input.classList.remove('input-error');
+                    const errorDiv = input.parentElement.querySelector('.error-message');
+                    errorDiv.style.display = 'none';
+                }
+            });
+        });
+
+        // Form submission handler
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            // Validate all fields
+            const isNameValid = validateField(nameInput, validateName, 'Please enter your full name');
+            const isEmailValid = validateField(emailInput, validateEmail, 'Please enter a valid email address');
+            const isMessageValid = validateField(messageInput, validateMessage, 'Please enter your message');
+
+            if (isNameValid && isEmailValid && isMessageValid) {
+                // Show success message
+                successMessage.style.display = 'block';
+                
+                // Disable submit button temporarily
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Sending...';
+                
+                // Simulate form submission
+                setTimeout(() => {
+                    form.reset();
+                    [nameInput, emailInput, messageInput].forEach(input => {
+                        input.classList.remove('input-success');
+                    });
+                    successMessage.style.display = 'none';
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Send Message';
+                }, 3000);
+            }
+        });
+
+        // Clear form function
+        function clearForm() {
+            form.reset();
+            [nameInput, emailInput, messageInput].forEach(input => {
+                input.classList.remove('input-error', 'input-success');
+                const errorDiv = input.parentElement.querySelector('.error-message');
+                errorDiv.style.display = 'none';
+            });
+            successMessage.style.display = 'none';
+        }
+
+        // Add keyboard support
+        form.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') {
+                e.preventDefault();
+                const nextField = e.target.parentElement.nextElementSibling?.querySelector('input, textarea');
+                if (nextField) {
+                    nextField.focus();
+                } else {
+                    form.dispatchEvent(new Event('submit'));
+                }
+            }
+        });
+    </script>
+</body>
+</html>
